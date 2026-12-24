@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, NavLink } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import DemoBanner from './components/DemoBanner';
 import Dashboard from './pages/Dashboard';
 import CoursesPage from './pages/CoursesPage';
 import SectionsPage from './pages/SectionsPage';
@@ -13,7 +14,17 @@ import ClubActivitiesPage from './pages/ClubActivitiesPage';
 import ClubAdminPage from './pages/ClubAdminPage';
 import ConflictsPage from './pages/ConflictsPage';
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  mutationCache: new MutationCache({
+    // Some forms have no error message of their own, so explain a refused edit here.
+    onError: (error, _variables, _context, mutation) => {
+      const data = error.response?.data;
+      if (data?.code === 'DEMO_READ_ONLY' && !mutation.options.onError) {
+        alert(data.error);
+      }
+    },
+  }),
+});
 
 function App() {
   const [scrolled, setScrolled] = useState(false);
@@ -76,8 +87,26 @@ function App() {
                   ))}
                 </div>
               </div>
+              {/* On small screens the links go in a row that scrolls sideways */}
+              <div className="md:hidden flex gap-1 overflow-x-auto pb-2">
+                {navLinks.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    className={({ isActive }) =>
+                      `whitespace-nowrap px-3 py-2 text-sm font-medium rounded-lg ${isActive
+                        ? 'text-slate-900 bg-orange-50 border border-orange-100'
+                        : 'text-slate-600'
+                      }`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                ))}
+              </div>
             </div>
           </nav>
+          <DemoBanner />
 
           {/* Accent gradient strip */}
           <div className="h-1 bg-gradient-to-r from-orange-400 via-orange-500 to-orange-600 shadow-md shadow-orange-200/50" />

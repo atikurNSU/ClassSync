@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -67,6 +67,11 @@ export const scheduleAPI = {
   getByInstructor: (id) => api.get(`/schedule/by-instructor/${id}`),
   getByRoom: (id) => api.get(`/schedule/by-room/${id}`),
   getByTimeslot: (code) => api.get(`/schedule/by-timeslot/${code}`),
+};
+
+// Server status, and whether this is the public demo
+export const healthAPI = {
+  get: () => api.get('/health'),
 };
 
 export default api;

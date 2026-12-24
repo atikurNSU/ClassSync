@@ -42,17 +42,28 @@ npm run dev
 
 Then open http://localhost:3000.
 
-`npm run seed` adds the timeslots and a few sample instructors, clubs and courses. It **deletes** the existing timeslots, instructors and courses first, so run it only on a new database. Rooms and sections are not included, so add those in the app before you schedule a class.
+`npm run seed` loads a small sample timetable: timeslots, instructors, clubs, courses, sections, rooms and ten classes. It **deletes everything else** in those lists, so run it only on a new database.
 
 ## Settings
 
-All of these are optional. Put the first two in `backend/.env` and the last one in `frontend/.env`.
+All of these are optional. Put the first three in `backend/.env` and the last one in `frontend/.env`.
 
 | Name | Default |
 | --- | --- |
 | `MONGODB_URI` | `mongodb://localhost:27017/class-schedule` |
 | `PORT` | `5000` |
-| `VITE_API_URL` | `http://localhost:5000/api` |
+| `DEMO_MODE` | `false`, but `true` on Vercel |
+| `VITE_API_URL` | `/api`, which the dev server passes to port 5000 |
+
+## Put it online
+
+The repository is ready for [Vercel](https://vercel.com), which serves the frontend and runs the API as one function.
+
+1. Import the repository in Vercel and deploy it. `vercel.json` has the build settings.
+2. In the project's **Storage** tab, create a free MongoDB Atlas database and connect it to the project. This sets `MONGODB_URI`.
+3. Redeploy, so the app picks up the new setting.
+
+Demo mode is on by default there, because anyone can open the link. Visitors can add and delete classes, but the courses, sections, instructors, rooms and timeslots are read-only. The sample timetable is put back every hour, which **deletes everything else** in the database. Set `DEMO_MODE` to `false` before you use it with real data.
 
 ## Timeslots
 
@@ -74,7 +85,7 @@ If a class has a conflict, `POST /api/schedule` answers with status 400 and a li
 
 ## Limits
 
-There is no sign-in yet, so anyone who can open the app can change the timetable. The evening-only rule for clubs is applied on the booking page, not by the API.
+There is no sign-in yet, so outside demo mode anyone who can open the app can change the timetable. The evening-only rule for clubs is applied on the booking page, not by the API.
 
 ## Built with
 

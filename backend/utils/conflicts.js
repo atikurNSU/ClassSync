@@ -2,6 +2,8 @@ const Schedule = require('../models/Schedule');
 const Course = require('../models/Course');
 const Timeslot = require('../models/Timeslot');
 const Room = require('../models/Room');
+const Section = require('../models/Section');
+const Instructor = require('../models/Instructor');
 
 /**
  * Conflict Detection Utility
@@ -114,12 +116,44 @@ async function checkLabRoomMatch(courseId, roomId) {
 }
 
 /**
+ * Check that every ID points to a saved record, and that the section belongs to the course
+ * @param {Object} scheduleData - Schedule data object
+ * @returns {Promise<Object|null>} Conflict object or null
+ */
+async function checkReferences({ courseId, sectionId, instructorId, roomId, timeslotId }) {
+  const ids = [courseId, sectionId, instructorId, roomId, timeslotId];
+  const areValidIds = ids.every((id) => /^[0-9a-f]{24}$/i.test(String(id)));
+
+  const found = areValidIds && await Promise.all([
+    Course.exists({ _id: String(courseId) }),
+    Section.exists({ _id: String(sectionId), courseId: String(courseId) }),
+    Instructor.exists({ _id: String(instructorId) }),
+    Room.exists({ _id: String(roomId) }),
+    Timeslot.exists({ _id: String(timeslotId) })
+  ]);
+
+  if (!found || !found.every(Boolean)) {
+    return {
+      type: 'INVALID_DATA',
+      message: 'Course, section, instructor, room or timeslot not found'
+    };
+  }
+
+  return null;
+}
+
+/**
  * Check all conflicts for a schedule entry
  * @param {Object} scheduleData - Schedule data object
  * @param {ObjectId} excludeScheduleId - Optional: exclude this schedule ID (for updates)
  * @returns {Promise<Array>} Array of conflict objects
  */
 async function checkAllConflicts(scheduleData, excludeScheduleId = null) {
+  const invalidReference = await checkReferences(scheduleData);
+  if (invalidReference) {
+    return [invalidReference];
+  }
+
   const conflicts = [];
 
   // Check instructor conflict
