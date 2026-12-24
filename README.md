@@ -90,3 +90,7 @@ There is no sign-in yet, so outside demo mode anyone who can open the app can ch
 ## Built with
 
 React, Vite, Tailwind CSS and TanStack Query on the frontend. Node.js, Express and MongoDB with Mongoose on the backend.
+
+## License
+
+[MIT](LICENSE)
