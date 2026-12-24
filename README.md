@@ -4,6 +4,8 @@
 
 ClassSync keeps courses, sections, instructors, rooms and timeslots in one place, and checks every class for conflicts before saving it. Student clubs can book rooms in the evening slots.
 
+**[Open the live demo](https://classsync-beta.vercel.app/)**. It has sample data, and the timetable resets every hour.
+
 ![The schedule page, with sample classes](docs/schedule.webp)
 
 ## Highlights
@@ -59,7 +61,7 @@ All of these are optional. Put the first three in `backend/.env` and the last on
 
 The repository is ready for [Vercel](https://vercel.com), which serves the frontend and runs the API as one function.
 
-1. Import the repository in Vercel and deploy it. `vercel.json` has the build settings.
+1. Import the repository in Vercel, set **Application Preset** to **Other**, and deploy it. `vercel.json` has the build settings.
 2. In the project's **Storage** tab, create a free MongoDB Atlas database and connect it to the project. This sets `MONGODB_URI`.
 3. Redeploy, so the app picks up the new setting.
 
