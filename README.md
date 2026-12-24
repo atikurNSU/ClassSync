@@ -4,6 +4,8 @@
 
 ClassSync keeps courses, sections, instructors, rooms and timeslots in one place, and checks every class for conflicts before saving it. Student clubs can book rooms in the evening slots.
 
+![The schedule page, with sample classes](docs/schedule.webp)
+
 ## Highlights
 
 - Rejects a class if the instructor or the room is already taken in that timeslot
